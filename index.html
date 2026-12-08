@@ -1,1 +1,61 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <title>Skapa bröllopshemsida</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+    .box { background: #f9f9f9; padding: 1.5rem; border-radius: 8px; margin-bottom: 1rem; }
+    iframe { width: 100%; height: 600px; border: 1px solid #ccc; border-radius: 8px; margin-top: 1rem; }
+    button { padding: 10px 20px; font-size: 1rem; cursor: pointer; background: #222; color: #fff; border: none; border-radius: 5px; }
+  </style>
+</head>
+<body>
 
+  <h1>Skapa din bröllopshemsida</h1>
+
+  <div class="box">
+    <h3>1. Välj moduler</h3>
+    <label><input type="checkbox" name="modul" value="OSA-formulär" checked> OSA-formulär</label><br>
+    <label><input type="checkbox" name="modul" value="Swish-önskelista"> Swish-önskelista</label><br>
+    <label><input type="checkbox" name="modul" value="Toastmaster-info"> Toastmaster-info</label><br>
+
+    <h3>2. Beskriv er känsla</h3>
+    <input type="text" id="vibe" placeholder="T.ex. Avslappnat skärgårdsbröllop i beige och marinblått" style="width: 100%; padding: 8px;">
+    
+    <br><br>
+    <button id="generateBtn">Generera hemsida</button>
+    <span id="status"></span>
+  </div>
+
+  <!-- Här ritas den AI-genererade hemsidan upp -->
+  <iframe id="preview"></iframe>
+
+  <script>
+    document.getElementById('generateBtn').addEventListener('click', async () => {
+      const status = document.getElementById('status');
+      status.textContent = " Skapar din hemsida...";
+
+      // 1. Samla in alla ikryssade rutor
+      const valdaModuler = Array.from(document.querySelectorAll('input[name="modul"]:checked'))
+        .map(cb => cb.value);
+      
+      const vibe = document.getElementById('vibe').value;
+
+      // 2. Skicka valen till din serverless function (/api/generate)
+      const response = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ moduler: valdaModuler, vibe: vibe })
+      });
+
+      const data = await response.json();
+
+      // 3. Visa den färdiga HTML-koden i iframen
+      document.getElementById('preview').srcdoc = data.html;
+      status.textContent = " Klart!";
+    });
+  </script>
+
+</body>
+</html>
